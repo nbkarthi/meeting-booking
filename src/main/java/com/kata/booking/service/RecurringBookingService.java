@@ -37,40 +37,50 @@ public class RecurringBookingService {
         Room room = roomRepository.findByName(request.getRoom())
                 .orElseThrow(() -> new IllegalArgumentException("Room not found: " + request.getRoom()));
 
+        // Check ALL slots first before creating anything
+        LocalDate date = LocalDate.parse(request.getStartDate());
+        List<String> conflictDates = new ArrayList<>();
+        for (int i = 0; i < request.getWeeks(); i++) {
+            LocalDate occDate = date.plusWeeks(i);
+            String dateStr = occDate.format(DateTimeFormatter.ISO_LOCAL_DATE);
+            String startDT = dateStr + " " + request.getStartTime();
+            String endDT = dateStr + " " + request.getEndTime();
+
+            long conflicts = bookingRepository.countConflicts(room.getId(), startDT, endDT);
+            if (conflicts > 0) {
+                conflictDates.add(dateStr);
+            }
+        }
+
+        if (!conflictDates.isEmpty()) {
+            throw new ConflictException("Cannot create recurring series: "
+                    + conflictDates.size() + " slot(s) already booked on "
+                    + String.join(", ", conflictDates));
+        }
+
+        // All slots clear — create the series
         RecurringBooking rb = new RecurringBooking(
                 room, request.getTitle(), request.getDayOfWeek(),
                 request.getStartTime(), request.getEndTime(),
                 request.getStartDate(), request.getWeeks());
         recurringBookingRepository.save(rb);
 
-        List<Booking> occurrences = expandOccurrences(rb);
-        List<BookingResponse> responses = occurrences.stream().map(BookingResponse::new).toList();
-        return new RecurringBookingResponse(rb, responses);
-    }
+        List<Booking> occurrences = new ArrayList<>();
+        for (int i = 0; i < request.getWeeks(); i++) {
+            LocalDate occDate = date.plusWeeks(i);
+            String dateStr = occDate.format(DateTimeFormatter.ISO_LOCAL_DATE);
+            String startDT = dateStr + " " + request.getStartTime();
+            String endDT = dateStr + " " + request.getEndTime();
 
-    private List<Booking> expandOccurrences(RecurringBooking rb) {
-        List<Booking> created = new ArrayList<>();
-        LocalDate date = LocalDate.parse(rb.getStartDate());
-
-        for (int i = 0; i < rb.getWeeks(); i++) {
-            LocalDate occurrenceDate = date.plusWeeks(i);
-            String dateStr = occurrenceDate.format(DateTimeFormatter.ISO_LOCAL_DATE);
-            String startDT = dateStr + " " + rb.getStartTime();
-            String endDT = dateStr + " " + rb.getEndTime();
-
-            long conflicts = bookingRepository.countConflicts(rb.getRoom().getId(), startDT, endDT);
-            if (conflicts > 0) {
-                log.warn("Skipping occurrence of '{}' on {} due to conflict", rb.getTitle(), dateStr);
-                continue;
-            }
-
-            Booking booking = new Booking(rb.getRoom(), rb.getTitle(), startDT, endDT);
+            Booking booking = new Booking(room, request.getTitle(), startDT, endDT);
             booking.setRecurringBooking(rb);
             booking.setOccurrenceDate(dateStr);
             bookingRepository.save(booking);
-            created.add(booking);
+            occurrences.add(booking);
         }
-        return created;
+
+        List<BookingResponse> responses = occurrences.stream().map(BookingResponse::new).toList();
+        return new RecurringBookingResponse(rb, responses, List.of());
     }
 
     @Transactional
@@ -139,7 +149,7 @@ public class RecurringBookingService {
                     List<BookingResponse> occurrences = bookingRepository
                             .findByRecurringBookingId(rb.getId()).stream()
                             .map(BookingResponse::new).toList();
-                    return new RecurringBookingResponse(rb, occurrences);
+                    return new RecurringBookingResponse(rb, occurrences, List.of());
                 }).toList();
     }
 
@@ -150,7 +160,7 @@ public class RecurringBookingService {
         List<BookingResponse> occurrences = bookingRepository
                 .findByRecurringBookingId(rb.getId()).stream()
                 .map(BookingResponse::new).toList();
-        return new RecurringBookingResponse(rb, occurrences);
+        return new RecurringBookingResponse(rb, occurrences, List.of());
     }
 
     @Transactional

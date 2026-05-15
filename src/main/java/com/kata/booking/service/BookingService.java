@@ -142,6 +142,40 @@ public class BookingService {
         return result;
     }
 
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> previewRecurringSlots(String roomName, String startTime, String endTime,
+                                                            String startDate, String dayOfWeek, int weeks) {
+        Room room = roomRepository.findByName(roomName)
+                .orElseThrow(() -> new IllegalArgumentException("Room not found: " + roomName));
+
+        java.time.LocalDate date = java.time.LocalDate.parse(startDate);
+        List<Map<String, Object>> slots = new ArrayList<>();
+
+        for (int i = 0; i < weeks; i++) {
+            java.time.LocalDate occDate = date.plusWeeks(i);
+            String dateStr = occDate.toString();
+            String startDT = dateStr + " " + startTime;
+            String endDT = dateStr + " " + endTime;
+
+            long conflicts = bookingRepository.countConflicts(room.getId(), startDT, endDT);
+
+            // Get existing bookings for this day
+            List<BookingResponse> dayBookings = bookingRepository
+                    .findByRoomAndDate(room.getId(), dateStr + " 00:00", dateStr + " 23:59")
+                    .stream().map(BookingResponse::new).toList();
+
+            Map<String, Object> slot = new LinkedHashMap<>();
+            slot.put("date", dateStr);
+            slot.put("dayOfWeek", occDate.getDayOfWeek().toString());
+            slot.put("startTime", startTime);
+            slot.put("endTime", endTime);
+            slot.put("available", conflicts == 0);
+            slot.put("existingBookings", dayBookings);
+            slots.add(slot);
+        }
+        return slots;
+    }
+
     @Transactional
     public BookingResponse cancelBooking(Long id) {
         Booking booking = bookingRepository.findById(id)

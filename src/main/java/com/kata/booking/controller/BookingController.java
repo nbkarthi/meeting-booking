@@ -48,6 +48,17 @@ public class BookingController {
         return bookingService.getAvailableRooms(start, end, minCapacity, equipment);
     }
 
+    @GetMapping("/recurring-preview")
+    public List<Map<String, Object>> previewRecurringSlots(
+            @RequestParam String room,
+            @RequestParam String startTime,
+            @RequestParam String endTime,
+            @RequestParam String startDate,
+            @RequestParam String dayOfWeek,
+            @RequestParam(defaultValue = "4") int weeks) {
+        return bookingService.previewRecurringSlots(room, startTime, endTime, startDate, dayOfWeek, weeks);
+    }
+
     @PutMapping("/{id}/cancel")
     public ResponseEntity<?> cancelBooking(@PathVariable Long id) {
         try {

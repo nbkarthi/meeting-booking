@@ -200,24 +200,25 @@
                 <!-- Recurring Booking -->
                 <div class="tab-content" id="tab-recurring">
                     <label for="r-room">Room</label>
-                    <select id="r-room"></select>
+                    <select id="r-room" onchange="previewRecurringSlots()"></select>
                     <label for="r-title">Title</label>
                     <input type="text" id="r-title" placeholder="e.g. Weekly Standup">
                     <div class="form-row-4">
                         <div>
                             <label for="r-day">Day of Week</label>
-                            <select id="r-day">
+                            <select id="r-day" onchange="previewRecurringSlots()">
                                 <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
                                 <option>Thursday</option><option>Friday</option>
                             </select>
                         </div>
-                        <div><label for="r-start">Start Time</label><input type="time" id="r-start" value="09:00"></div>
-                        <div><label for="r-end">End Time</label><input type="time" id="r-end" value="10:00"></div>
-                        <div><label for="r-weeks">Weeks</label><input type="number" id="r-weeks" min="1" max="52" value="4"></div>
+                        <div><label for="r-start">Start Time</label><input type="time" id="r-start" onchange="autoRecurringEndTime(); previewRecurringSlots()"></div>
+                        <div><label for="r-end">End Time</label><input type="time" id="r-end" onchange="previewRecurringSlots()"></div>
+                        <div><label for="r-weeks">Weeks</label><input type="number" id="r-weeks" min="1" max="52" value="4" onchange="previewRecurringSlots()"></div>
                     </div>
                     <label for="r-startdate">Start Date</label>
-                    <input type="date" id="r-startdate">
+                    <input type="date" id="r-startdate" onchange="previewRecurringSlots()">
                     <button class="btn-recurring" onclick="createRecurring()">Create Recurring Series</button>
+                    <div class="available-rooms" id="recurring-slots"></div>
                 </div>
             </div>
         </div>
@@ -643,6 +644,51 @@
             }
         }
 
+        function autoRecurringEndTime() {
+            const start = document.getElementById('r-start').value;
+            if (!start) return;
+            const [h, m] = start.split(':').map(Number);
+            const endH = h + 1;
+            if (endH <= 23) {
+                document.getElementById('r-end').value = String(endH).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+            }
+        }
+
+        async function previewRecurringSlots() {
+            const room = document.getElementById('r-room').value;
+            const startTime = document.getElementById('r-start').value;
+            const endTime = document.getElementById('r-end').value;
+            const startDate = document.getElementById('r-startdate').value;
+            const dayOfWeek = document.getElementById('r-day').value;
+            const weeks = parseInt(document.getElementById('r-weeks').value) || 4;
+            const container = document.getElementById('recurring-slots');
+
+            if (!room || !startTime || !endTime || !startDate) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const params = new URLSearchParams({ room, startTime, endTime, startDate, dayOfWeek, weeks });
+            const slots = await (await fetch(`${API}/api/bookings/recurring-preview?${params}`)).json();
+
+            const avail = slots.filter(s => s.available).length;
+            const conflict = slots.filter(s => !s.available).length;
+
+            container.innerHTML = `<h4>Slot Preview: ${avail} available, ${conflict} conflict${conflict !== 1 ? 's' : ''}</h4>` +
+                slots.map(s => {
+                    const existing = (s.existingBookings || []).map(b =>
+                        `<span style="font-size:.75rem;color:#888;">${b.start.split(' ')[1]}-${b.end.split(' ')[1]} ${b.title}</span>`
+                    ).join(', ');
+                    return `<div class="avail-room-item ${s.available ? '' : 'unavailable'}">
+                        <div class="avail-room-info">
+                            <div class="avail-room-name">${s.date} (${s.dayOfWeek.charAt(0) + s.dayOfWeek.slice(1).toLowerCase()})</div>
+                            <div class="avail-room-meta">${s.startTime} - ${s.endTime}${existing ? ' &middot; Existing: ' + existing : ''}</div>
+                        </div>
+                        <span class="avail-badge ${s.available ? 'open' : 'busy'}">${s.available ? 'Available' : 'Conflict'}</span>
+                    </div>`;
+                }).join('');
+        }
+
         async function createRecurring() {
             const room = document.getElementById('r-room').value;
             const title = document.getElementById('r-title').value.trim();
@@ -661,9 +707,13 @@
             });
             const data = await res.json();
             if (res.ok) {
-                const count = data.occurrences ? data.occurrences.length : 0;
-                toast(`Created "${data.title}" - ${count} occurrences booked`, 'success');
+                const booked = data.occurrences ? data.occurrences.length : 0;
+                const conflicts = data.conflictDates ? data.conflictDates.length : 0;
+                let msg = `Created "${data.title}" - ${booked} booked`;
+                if (conflicts > 0) msg += `, ${conflicts} skipped (conflicts: ${data.conflictDates.join(', ')})`;
+                toast(msg, conflicts > 0 ? 'error' : 'success');
                 document.getElementById('r-title').value = '';
+                previewRecurringSlots();
             } else {
                 toast(data.error || 'Failed to create series', 'error');
             }
@@ -712,6 +762,19 @@
             document.getElementById('end').value = fmt(later);
             document.getElementById('s-start').value = fmt(now);
             document.getElementById('s-end').value = fmt(later);
+
+            // Recurring defaults
+            document.getElementById('r-startdate').value = formatDate(now);
+            document.getElementById('r-start').value = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('r-end').value = String(later.getHours()).padStart(2, '0') + ':' + String(later.getMinutes()).padStart(2, '0');
+
+            // Set day-of-week to today
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const todayDay = days[now.getDay()];
+            const daySelect = document.getElementById('r-day');
+            for (let i = 0; i < daySelect.options.length; i++) {
+                if (daySelect.options[i].value === todayDay) { daySelect.selectedIndex = i; break; }
+            }
         }
 
         // Init
@@ -720,6 +783,7 @@
             prefillDateTimes();
             loadRoomDaySchedule();
             refreshAvailableRooms();
+            previewRecurringSlots();
         });
     </script>
 </body>

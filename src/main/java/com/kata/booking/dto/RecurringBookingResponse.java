@@ -17,8 +17,9 @@ public class RecurringBookingResponse {
     private final int weeks;
     private final String status;
     private final List<BookingResponse> occurrences;
+    private final List<String> conflictDates;
 
-    public RecurringBookingResponse(RecurringBooking rb, List<BookingResponse> occurrences) {
+    public RecurringBookingResponse(RecurringBooking rb, List<BookingResponse> occurrences, List<String> conflictDates) {
         this.id = rb.getId();
         this.room = rb.getRoom().getName();
         this.title = rb.getTitle();
@@ -29,5 +30,6 @@ public class RecurringBookingResponse {
         this.weeks = rb.getWeeks();
         this.status = rb.getStatus();
         this.occurrences = occurrences;
+        this.conflictDates = conflictDates;
     }
 }
