@@ -31,6 +31,13 @@ public class Booking {
     @Column(name = "end_time", nullable = false)
     private String endTime;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recurring_booking_id")
+    private RecurringBooking recurringBooking;
+
+    @Column(name = "occurrence_date")
+    private String occurrenceDate;
+
     @Column(nullable = false)
     private String status = "confirmed";
 

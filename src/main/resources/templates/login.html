@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Meeting Room Bookings</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; color: #1a1a2e; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .login-card { background: #fff; border-radius: 12px; padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,.1); width: 100%; max-width: 400px; }
+        .login-card h1 { font-size: 1.4rem; text-align: center; margin-bottom: 8px; }
+        .login-card p.sub { text-align: center; color: #777; font-size: .9rem; margin-bottom: 28px; }
+        label { display: block; font-size: .85rem; font-weight: 500; margin-bottom: 4px; color: #555; }
+        input { width: 100%; padding: 10px 12px; border: 1px solid #d0d0d0; border-radius: 6px; font-size: .95rem; margin-bottom: 16px; }
+        input:focus { outline: none; border-color: #4361ee; }
+        button { width: 100%; padding: 12px; border: none; border-radius: 6px; font-size: .95rem; font-weight: 600; cursor: pointer; background: #4361ee; color: #fff; transition: background .2s; }
+        button:hover { background: #3a56d4; }
+        .error { background: #f8d7da; color: #721c24; padding: 10px 14px; border-radius: 6px; font-size: .85rem; margin-bottom: 16px; text-align: center; }
+        .logout-msg { background: #d4edda; color: #155724; padding: 10px 14px; border-radius: 6px; font-size: .85rem; margin-bottom: 16px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h1>Meeting Room Bookings</h1>
+        <p class="sub">Sign in to continue</p>
+
+        <div th:if="${param.error}" class="error">Invalid email or password</div>
+        <div th:if="${param.logout}" class="logout-msg">You have been logged out</div>
+
+        <form th:action="@{/login}" method="post">
+            <label for="username">Email</label>
+            <input type="email" id="username" name="username" placeholder="tim@mb.com" required autofocus>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Password" required>
+            <button type="submit">Sign In</button>
+        </form>
+    </div>
+</body>
+</html>

@@ -21,13 +21,40 @@ public class BookingController {
     private final BookingService bookingService;
 
     @GetMapping
-    public List<BookingResponse> getAllBookings() {
+    public List<BookingResponse> getAllBookings(
+            @RequestParam(required = false) String from,
+            @RequestParam(required = false) String to) {
+        if (from != null && to != null) {
+            return bookingService.getBookingsInRange(from, to);
+        }
         return bookingService.getAllBookings();
     }
 
     @GetMapping(params = "room")
-    public List<BookingResponse> getBookingsByRoom(@RequestParam String room) {
+    public List<BookingResponse> getBookingsByRoom(@RequestParam String room,
+                                                    @RequestParam(required = false) String date) {
+        if (date != null) {
+            return bookingService.getBookingsForRoomOnDate(room, date);
+        }
         return bookingService.getBookingsForRoom(room);
+    }
+
+    @GetMapping("/available-rooms")
+    public List<Map<String, Object>> getAvailableRooms(
+            @RequestParam String start,
+            @RequestParam String end,
+            @RequestParam(defaultValue = "1") int minCapacity,
+            @RequestParam(required = false) List<String> equipment) {
+        return bookingService.getAvailableRooms(start, end, minCapacity, equipment);
+    }
+
+    @PutMapping("/{id}/cancel")
+    public ResponseEntity<?> cancelBooking(@PathVariable Long id) {
+        try {
+            return ResponseEntity.ok(bookingService.cancelBooking(id));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
     }
 
     @PostMapping

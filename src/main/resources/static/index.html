@@ -6,35 +6,49 @@
     <title>Meeting Room Bookings</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; color: #1a1a2e; padding: 24px; }
-        h1 { text-align: center; margin-bottom: 24px; font-size: 1.6rem; }
-        .container { max-width: 960px; margin: 0 auto; display: grid; gap: 24px; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; color: #1a1a2e; }
 
-        .card { background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+        .header { background: #fff; padding: 16px 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: flex; align-items: center; gap: 32px; }
+        .header h1 { font-size: 1.3rem; white-space: nowrap; }
+        .nav { display: flex; gap: 0; }
+        .nav-btn { padding: 10px 20px; cursor: pointer; font-size: .9rem; font-weight: 600; color: #777; border: none; background: none; border-bottom: 2px solid transparent; transition: all .2s; }
+        .nav-btn:hover { color: #333; }
+        .nav-btn.active { color: #4361ee; border-bottom-color: #4361ee; }
+
+        .main { max-width: 1200px; margin: 24px auto; padding: 0 24px; }
+        .view { display: none; }
+        .view.active { display: block; }
+
+        .card { background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.1); margin-bottom: 20px; }
         .card h2 { font-size: 1.1rem; margin-bottom: 16px; color: #333; }
 
         label { display: block; font-size: .85rem; font-weight: 500; margin-bottom: 4px; color: #555; }
-        select, input { width: 100%; padding: 8px 10px; border: 1px solid #d0d0d0; border-radius: 6px; font-size: .9rem; margin-bottom: 12px; }
-        select:focus, input:focus { outline: none; border-color: #4361ee; }
+        select, input, textarea { width: 100%; padding: 8px 10px; border: 1px solid #d0d0d0; border-radius: 6px; font-size: .9rem; margin-bottom: 12px; }
+        select:focus, input:focus, textarea:focus { outline: none; border-color: #4361ee; }
 
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+        .form-row-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
 
         button { padding: 10px 20px; border: none; border-radius: 6px; font-size: .9rem; font-weight: 600; cursor: pointer; transition: background .2s; }
         .btn-primary { background: #4361ee; color: #fff; }
         .btn-primary:hover { background: #3a56d4; }
         .btn-smart { background: #7209b7; color: #fff; }
         .btn-smart:hover { background: #5f078f; }
+        .btn-recurring { background: #06d6a0; color: #fff; }
+        .btn-recurring:hover { background: #05b688; }
         .btn-secondary { background: #e9ecef; color: #333; }
         .btn-secondary:hover { background: #dee2e6; }
-
-        .btn-row { display: flex; gap: 8px; margin-top: 4px; }
+        .btn-danger { background: #e63946; color: #fff; }
+        .btn-danger:hover { background: #c5303c; }
+        .btn-sm { padding: 6px 14px; font-size: .8rem; }
 
         .tabs { display: flex; gap: 0; margin-bottom: 20px; border-bottom: 2px solid #e9ecef; }
         .tab { padding: 10px 20px; cursor: pointer; font-size: .9rem; font-weight: 600; color: #777; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all .2s; }
         .tab:hover { color: #333; }
         .tab.active { color: #4361ee; border-bottom-color: #4361ee; }
         .tab.active.smart { color: #7209b7; border-bottom-color: #7209b7; }
+        .tab.active.recurring-tab { color: #06d6a0; border-bottom-color: #06d6a0; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
@@ -42,11 +56,63 @@
         .checkbox-group label { display: flex; align-items: center; gap: 6px; font-size: .85rem; cursor: pointer; margin-bottom: 0; }
         .checkbox-group input[type="checkbox"] { width: auto; margin: 0; }
 
-        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-        th, td { text-align: left; padding: 10px 12px; font-size: .85rem; }
-        th { background: #f8f9fa; color: #555; font-weight: 600; border-bottom: 2px solid #e9ecef; }
-        td { border-bottom: 1px solid #f0f0f0; }
-        tr:hover td { background: #f8f9fa; }
+        /* Calendar */
+        .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .cal-header h3 { font-size: 1rem; }
+        .cal-nav { display: flex; gap: 8px; align-items: center; }
+        .cal-nav button { padding: 6px 12px; }
+
+        .cal-grid { display: grid; grid-template-columns: 60px repeat(7, 1fr); border: 1px solid #e9ecef; border-radius: 8px; overflow: hidden; }
+        .cal-day-header { background: #f8f9fa; padding: 8px 4px; text-align: center; font-size: .8rem; font-weight: 600; color: #555; border-bottom: 1px solid #e9ecef; border-left: 1px solid #e9ecef; }
+        .cal-time-label { background: #f8f9fa; padding: 4px 6px; font-size: .7rem; color: #999; text-align: right; border-bottom: 1px solid #f0f0f0; min-height: 40px; display: flex; align-items: flex-start; justify-content: flex-end; }
+        .cal-cell { border-bottom: 1px solid #f0f0f0; border-left: 1px solid #f0f0f0; min-height: 40px; position: relative; }
+        .cal-event { position: absolute; left: 2px; right: 2px; border-radius: 4px; padding: 2px 4px; font-size: .7rem; color: #fff; cursor: pointer; overflow: hidden; z-index: 2; line-height: 1.2; }
+        .cal-event:hover { opacity: .85; }
+        .cal-event .ev-title { font-weight: 600; }
+        .cal-event .ev-room { font-weight: 400; opacity: .9; }
+        .cal-event .ev-recurring { font-size: .65rem; }
+
+        /* Room grid */
+        .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+        .room-card { background: #f8f9fa; border-radius: 8px; padding: 16px; border: 1px solid #e9ecef; cursor: pointer; transition: all .2s; }
+        .room-card:hover { border-color: #4361ee; box-shadow: 0 2px 8px rgba(67,97,238,.15); }
+        .room-card h3 { font-size: .95rem; margin-bottom: 6px; }
+        .room-card .meta { font-size: .8rem; color: #666; margin-bottom: 6px; }
+        .room-card .eq-tag { display: inline-block; background: #e9ecef; border-radius: 10px; padding: 2px 8px; font-size: .7rem; margin: 2px 2px 0 0; color: #555; }
+
+        /* Day schedule list */
+        .day-schedule { margin-top: 16px; }
+        .day-schedule h4 { font-size: .9rem; color: #555; margin-bottom: 8px; }
+        .schedule-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: #f8f9fa; border-radius: 6px; margin-bottom: 6px; font-size: .85rem; }
+        .schedule-time { font-weight: 600; color: #4361ee; white-space: nowrap; min-width: 110px; }
+        .schedule-title { flex: 1; }
+        .schedule-recurring { font-size: .7rem; color: #7209b7; }
+
+        /* Available rooms list for smart booking */
+        .available-rooms { margin-top: 16px; }
+        .available-rooms h4 { font-size: .9rem; color: #555; margin-bottom: 8px; }
+        .avail-room-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #f8f9fa; border-radius: 6px; margin-bottom: 6px; border: 1px solid #e9ecef; }
+        .avail-room-item.unavailable { opacity: .5; }
+        .avail-room-info { flex: 1; }
+        .avail-room-name { font-weight: 600; font-size: .9rem; }
+        .avail-room-meta { font-size: .8rem; color: #666; }
+        .avail-badge { font-size: .75rem; font-weight: 600; padding: 3px 10px; border-radius: 10px; }
+        .avail-badge.open { background: #d4edda; color: #155724; }
+        .avail-badge.busy { background: #f8d7da; color: #721c24; }
+
+        /* Modal */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 50; justify-content: center; align-items: center; }
+        .modal-overlay.show { display: flex; }
+        .modal { background: #fff; border-radius: 12px; padding: 28px; max-width: 500px; width: 90%; max-height: 85vh; overflow-y: auto; }
+        .modal h3 { font-size: 1.1rem; margin-bottom: 16px; }
+        .modal .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: .9rem; }
+        .modal .detail-row .label { color: #777; }
+        .modal .actions { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+        .modal .close-btn { position: absolute; top: 12px; right: 16px; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #999; }
+        .reschedule-form { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e9ecef; }
+        .status-badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: .75rem; font-weight: 600; }
+        .status-confirmed { background: #d4edda; color: #155724; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
 
         .toast { position: fixed; top: 20px; right: 20px; padding: 14px 20px; border-radius: 8px; color: #fff; font-size: .9rem; font-weight: 500; opacity: 0; transition: opacity .3s; z-index: 100; max-width: 420px; }
         .toast.show { opacity: 1; }
@@ -54,84 +120,136 @@
         .toast.error { background: #e63946; }
 
         .empty { text-align: center; padding: 24px; color: #999; font-size: .9rem; }
-        .room-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-        .pill { padding: 6px 14px; border-radius: 20px; background: #e9ecef; font-size: .8rem; cursor: pointer; transition: all .2s; }
-        .pill:hover, .pill.active { background: #4361ee; color: #fff; }
 
-        .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
-        .room-card { background: #f8f9fa; border-radius: 8px; padding: 14px; border: 1px solid #e9ecef; }
-        .room-card h3 { font-size: .95rem; margin-bottom: 6px; }
-        .room-card .meta { font-size: .8rem; color: #666; }
-        .room-card .eq-tag { display: inline-block; background: #e9ecef; border-radius: 10px; padding: 2px 8px; font-size: .7rem; margin: 2px 2px 0 0; color: #555; }
+        .room-colors-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .legend-item { display: flex; align-items: center; gap: 4px; font-size: .75rem; color: #555; cursor: pointer; padding: 3px 8px; border-radius: 12px; border: 1px solid transparent; }
+        .legend-item:hover { border-color: #ccc; }
+        .legend-item.active { border-color: #333; background: #f0f0f0; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
     </style>
 </head>
 <body>
-    <h1>Meeting Room Bookings</h1>
-    <div class="container">
-        <!-- Booking Card with Tabs -->
-        <div class="card">
-            <div class="tabs">
-                <div class="tab active" onclick="switchTab('direct', this)">Direct Booking</div>
-                <div class="tab smart" onclick="switchTab('smart', this)">Smart Booking</div>
-            </div>
+    <div class="header">
+        <h1>Meeting Room Bookings</h1>
+        <div class="nav">
+            <button class="nav-btn active" onclick="switchView('calendar')">Calendar</button>
+            <button class="nav-btn" onclick="switchView('book')">Book a Room</button>
+            <button class="nav-btn" onclick="switchView('rooms')">Rooms</button>
+        </div>
+        <div style="margin-left:auto">
+            <form action="/logout" method="post" style="margin:0">
+                <button type="submit" class="btn-secondary btn-sm">Logout</button>
+            </form>
+        </div>
+    </div>
 
-            <!-- Direct Booking Tab -->
-            <div class="tab-content active" id="tab-direct">
-                <label for="room">Room</label>
-                <select id="room"></select>
-                <label for="title">Title</label>
-                <input type="text" id="title" placeholder="e.g. Sprint Planning">
+    <div class="main">
+        <!-- CALENDAR VIEW -->
+        <div class="view active" id="view-calendar">
+            <div class="card">
+                <div class="cal-header">
+                    <div class="cal-nav">
+                        <button class="btn-secondary btn-sm" onclick="calNav(-1)">&larr; Prev</button>
+                        <button class="btn-secondary btn-sm" onclick="calToday()">Today</button>
+                        <button class="btn-secondary btn-sm" onclick="calNav(1)">Next &rarr;</button>
+                    </div>
+                    <h3 id="cal-title"></h3>
+                </div>
+                <div class="room-colors-legend" id="room-legend"></div>
+                <div class="cal-grid" id="cal-grid"></div>
+            </div>
+        </div>
+
+        <!-- BOOK A ROOM VIEW -->
+        <div class="view" id="view-book">
+            <div class="card">
+                <div class="tabs">
+                    <div class="tab active" onclick="switchBookTab('direct', this)">Direct Booking</div>
+                    <div class="tab smart" onclick="switchBookTab('smart', this)">Smart Booking</div>
+                    <div class="tab recurring-tab" onclick="switchBookTab('recurring', this)">Recurring</div>
+                </div>
+
+                <!-- Direct Booking -->
+                <div class="tab-content active" id="tab-direct">
+                    <label for="room">Room</label>
+                    <select id="room" onchange="loadRoomDaySchedule()"></select>
+                    <label for="title">Title</label>
+                    <input type="text" id="title" placeholder="e.g. Sprint Planning">
+                    <div class="form-row">
+                        <div><label for="start">Start</label><input type="datetime-local" id="start" onchange="autoEndTime('start','end'); loadRoomDaySchedule()"></div>
+                        <div><label for="end">End</label><input type="datetime-local" id="end"></div>
+                    </div>
+                    <button class="btn-primary" onclick="book()">Book Room</button>
+                    <div class="day-schedule" id="day-schedule"></div>
+                </div>
+
+                <!-- Smart Booking -->
+                <div class="tab-content" id="tab-smart">
+                    <label for="s-title">Title</label>
+                    <input type="text" id="s-title" placeholder="e.g. Product Demo">
+                    <div class="form-row-3">
+                        <div><label for="s-start">Start</label><input type="datetime-local" id="s-start" onchange="autoEndTime('s-start','s-end'); refreshAvailableRooms()"></div>
+                        <div><label for="s-end">End</label><input type="datetime-local" id="s-end" onchange="refreshAvailableRooms()"></div>
+                        <div><label for="s-cap">Min Capacity</label><input type="number" id="s-cap" min="1" value="2" onchange="refreshAvailableRooms()"></div>
+                    </div>
+                    <label>Required Equipment</label>
+                    <div class="checkbox-group" id="equip-checks"></div>
+                    <div class="available-rooms" id="available-rooms"></div>
+                </div>
+
+                <!-- Recurring Booking -->
+                <div class="tab-content" id="tab-recurring">
+                    <label for="r-room">Room</label>
+                    <select id="r-room"></select>
+                    <label for="r-title">Title</label>
+                    <input type="text" id="r-title" placeholder="e.g. Weekly Standup">
+                    <div class="form-row-4">
+                        <div>
+                            <label for="r-day">Day of Week</label>
+                            <select id="r-day">
+                                <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                                <option>Thursday</option><option>Friday</option>
+                            </select>
+                        </div>
+                        <div><label for="r-start">Start Time</label><input type="time" id="r-start" value="09:00"></div>
+                        <div><label for="r-end">End Time</label><input type="time" id="r-end" value="10:00"></div>
+                        <div><label for="r-weeks">Weeks</label><input type="number" id="r-weeks" min="1" max="52" value="4"></div>
+                    </div>
+                    <label for="r-startdate">Start Date</label>
+                    <input type="date" id="r-startdate">
+                    <button class="btn-recurring" onclick="createRecurring()">Create Recurring Series</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROOMS VIEW -->
+        <div class="view" id="view-rooms">
+            <div class="card">
+                <h2>All Rooms</h2>
+                <div class="room-grid" id="room-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Detail Modal -->
+    <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h3 id="modal-title"></h3>
+            <div id="modal-details"></div>
+            <div id="modal-actions" class="actions"></div>
+            <div id="modal-reschedule" class="reschedule-form" style="display:none">
+                <h4 style="margin-bottom:12px; font-size:.95rem;">Reschedule This Occurrence</h4>
+                <label for="rs-room">Room</label>
+                <select id="rs-room"></select>
                 <div class="form-row">
-                    <div>
-                        <label for="start">Start</label>
-                        <input type="datetime-local" id="start">
-                    </div>
-                    <div>
-                        <label for="end">End</label>
-                        <input type="datetime-local" id="end">
-                    </div>
+                    <div><label for="rs-start">New Start Time</label><input type="time" id="rs-start"></div>
+                    <div><label for="rs-end">New End Time</label><input type="time" id="rs-end"></div>
                 </div>
-                <button class="btn-primary" onclick="book()">Book Room</button>
+                <label for="rs-reason">Reason</label>
+                <input type="text" id="rs-reason" placeholder="e.g. Room conflict">
+                <button class="btn-primary btn-sm" onclick="submitReschedule()">Confirm Reschedule</button>
+                <button class="btn-secondary btn-sm" onclick="hideRescheduleForm()">Cancel</button>
             </div>
-
-            <!-- Smart Booking Tab -->
-            <div class="tab-content" id="tab-smart">
-                <label for="s-title">Title</label>
-                <input type="text" id="s-title" placeholder="e.g. Product Demo">
-                <div class="form-row-3">
-                    <div>
-                        <label for="s-start">Start</label>
-                        <input type="datetime-local" id="s-start">
-                    </div>
-                    <div>
-                        <label for="s-end">End</label>
-                        <input type="datetime-local" id="s-end">
-                    </div>
-                    <div>
-                        <label for="s-cap">Min Capacity</label>
-                        <input type="number" id="s-cap" min="1" value="2">
-                    </div>
-                </div>
-                <label>Required Equipment</label>
-                <div class="checkbox-group" id="equip-checks"></div>
-                <button class="btn-smart" onclick="smartBook()">Find & Book</button>
-            </div>
-        </div>
-
-        <!-- Rooms Overview -->
-        <div class="card">
-            <h2>Rooms</h2>
-            <div class="room-grid" id="room-grid"></div>
-        </div>
-
-        <!-- Bookings Table -->
-        <div class="card">
-            <h2>Bookings</h2>
-            <div class="room-pills" id="pills"></div>
-            <div class="btn-row" style="margin-bottom:12px">
-                <button class="btn-secondary" onclick="loadBookings()">Show All</button>
-            </div>
-            <div id="bookings-table"></div>
         </div>
     </div>
 
@@ -139,77 +257,310 @@
 
     <script>
         const API = '';
+        let allRooms = [];
         let allEquipment = new Set();
+        let currentWeekStart = getMonday(new Date());
+        let selectedBooking = null;
+        let filterRoom = null;
 
-        function switchTab(tab, el) {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        const ROOM_COLORS = [
+            '#4361ee', '#e63946', '#06d6a0', '#7209b7',
+            '#ff6b35', '#1d3557', '#f4a261', '#2ec4b6'
+        ];
+        let roomColorMap = {};
+
+        function getMonday(d) {
+            d = new Date(d);
+            const day = d.getDay();
+            const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+            d.setDate(diff);
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+
+        function switchView(view) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('view-' + view).classList.add('active');
+            if (view === 'calendar') loadCalendar();
+        }
+
+        function switchBookTab(tab, el) {
+            document.querySelectorAll('.card .tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             el.classList.add('active');
             document.getElementById('tab-' + tab).classList.add('active');
         }
 
-        async function loadRooms() {
-            const rooms = await (await fetch(`${API}/api/rooms`)).json();
-            const sel = document.getElementById('room');
-            const pills = document.getElementById('pills');
-            const grid = document.getElementById('room-grid');
-
-            sel.innerHTML = rooms.map(r => `<option>${r.name}</option>`).join('');
-            pills.innerHTML = rooms.map(r => `<div class="pill" onclick="filterRoom('${r.name}', this)">${r.name}</div>`).join('');
-
-            // collect all equipment types
-            rooms.forEach(r => (r.equipment || []).forEach(e => allEquipment.add(e)));
-            document.getElementById('equip-checks').innerHTML =
-                [...allEquipment].sort().map(e =>
-                    `<label><input type="checkbox" value="${e}"> ${e.replace(/_/g, ' ')}</label>`
-                ).join('');
-
-            // room cards
-            grid.innerHTML = rooms.map(r => `
-                <div class="room-card">
-                    <h3>${r.name}</h3>
-                    <div class="meta">Capacity: ${r.capacity || '?'}</div>
-                    <div>${(r.equipment || []).map(e => `<span class="eq-tag">${e.replace(/_/g, ' ')}</span>`).join('')}</div>
-                </div>
-            `).join('');
+        function formatDate(d) {
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         }
 
-        function formatDT(s) {
-            if (!s) return '';
-            return s.replace('T', ' ').substring(0, 16);
+        function formatWeekTitle(start) {
+            const end = new Date(start);
+            end.setDate(end.getDate() + 6);
+            const opts = { month: 'short', day: 'numeric' };
+            return start.toLocaleDateString('en-US', opts) + ' - ' + end.toLocaleDateString('en-US', opts) + ', ' + end.getFullYear();
         }
 
-        function toRequestFormat(datetimeLocal) {
-            return datetimeLocal.replace('T', ' ');
+        function calNav(dir) {
+            currentWeekStart.setDate(currentWeekStart.getDate() + dir * 7);
+            loadCalendar();
         }
 
-        function renderTable(bookings) {
-            const container = document.getElementById('bookings-table');
-            if (!bookings.length) {
-                container.innerHTML = '<div class="empty">No bookings found</div>';
+        function calToday() {
+            currentWeekStart = getMonday(new Date());
+            loadCalendar();
+        }
+
+        async function loadCalendar() {
+            const from = formatDate(currentWeekStart) + ' 00:00';
+            const to = new Date(currentWeekStart);
+            to.setDate(to.getDate() + 7);
+            const toStr = formatDate(to) + ' 00:00';
+
+            document.getElementById('cal-title').textContent = formatWeekTitle(new Date(currentWeekStart));
+
+            const bookings = await (await fetch(`${API}/api/bookings?from=${encodeURIComponent(from)}&to=${encodeURIComponent(toStr)}`)).json();
+            renderCalendar(bookings);
+        }
+
+        function renderCalendar(bookings) {
+            const grid = document.getElementById('cal-grid');
+            const START_HOUR = 8, END_HOUR = 19;
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+            let html = '<div class="cal-day-header" style="background:#fff; border:none;"></div>';
+            for (let d = 0; d < 7; d++) {
+                const date = new Date(currentWeekStart);
+                date.setDate(date.getDate() + d);
+                html += `<div class="cal-day-header">${days[d]} ${date.getDate()}</div>`;
+            }
+
+            for (let h = START_HOUR; h < END_HOUR; h++) {
+                html += `<div class="cal-time-label">${String(h).padStart(2, '0')}:00</div>`;
+                for (let d = 0; d < 7; d++) {
+                    html += `<div class="cal-cell" data-day="${d}" data-hour="${h}"></div>`;
+                }
+            }
+
+            grid.innerHTML = html;
+
+            const filtered = filterRoom ? bookings.filter(b => b.room === filterRoom) : bookings;
+
+            filtered.forEach(b => {
+                if (b.status === 'cancelled') return;
+                const startParts = b.start.split(' ');
+                const endParts = b.end.split(' ');
+                const startDate = startParts[0];
+                const startTime = startParts[1];
+                const endTime = endParts[1];
+
+                const bDate = new Date(startDate);
+                const dayIdx = (bDate.getDay() + 6) % 7; // Mon=0
+
+                const [sh, sm] = startTime.split(':').map(Number);
+                const [eh, em] = endTime.split(':').map(Number);
+                const startMin = sh * 60 + sm;
+                const endMin = eh * 60 + em;
+
+                if (sh < START_HOUR || sh >= END_HOUR) return;
+
+                const cellHour = sh;
+                const cell = grid.querySelector(`[data-day="${dayIdx}"][data-hour="${cellHour}"]`);
+                if (!cell) return;
+
+                const cellHeight = 40;
+                const topOffset = (sm / 60) * cellHeight;
+                const height = ((endMin - startMin) / 60) * cellHeight;
+                const color = roomColorMap[b.room] || '#888';
+
+                const recurIcon = b.recurring ? ' &#8635;' : '';
+                const ev = document.createElement('div');
+                ev.className = 'cal-event';
+                ev.style.cssText = `top:${topOffset}px; height:${Math.max(height, 18)}px; background:${color};`;
+                ev.innerHTML = `<span class="ev-title">${b.title}</span>${recurIcon}<br><span class="ev-room">${b.room}</span>`;
+                ev.onclick = () => openModal(b);
+                cell.appendChild(ev);
+            });
+
+            renderLegend();
+        }
+
+        function renderLegend() {
+            const legend = document.getElementById('room-legend');
+            legend.innerHTML = allRooms.map(r => {
+                const active = filterRoom === r.name ? ' active' : '';
+                return `<div class="legend-item${active}" onclick="toggleRoomFilter('${r.name}')">
+                    <span class="legend-dot" style="background:${roomColorMap[r.name]}"></span>${r.name}
+                </div>`;
+            }).join('');
+        }
+
+        function toggleRoomFilter(room) {
+            filterRoom = filterRoom === room ? null : room;
+            loadCalendar();
+        }
+
+        // Modal
+        function openModal(booking) {
+            selectedBooking = booking;
+            document.getElementById('modal-title').textContent = booking.title;
+
+            const statusClass = booking.status === 'confirmed' ? 'status-confirmed' : 'status-cancelled';
+            let details = `
+                <div class="detail-row"><span class="label">Room</span><span>${booking.room}</span></div>
+                <div class="detail-row"><span class="label">Start</span><span>${booking.start}</span></div>
+                <div class="detail-row"><span class="label">End</span><span>${booking.end}</span></div>
+                <div class="detail-row"><span class="label">Status</span><span class="status-badge ${statusClass}">${booking.status}</span></div>
+                <div class="detail-row"><span class="label">Type</span><span>${booking.recurring ? 'Recurring Series' : 'One-time'}</span></div>
+            `;
+            if (booking.recurring && booking.occurrenceDate) {
+                details += `<div class="detail-row"><span class="label">Occurrence Date</span><span>${booking.occurrenceDate}</span></div>`;
+            }
+            document.getElementById('modal-details').innerHTML = details;
+
+            let actions = '';
+            if (booking.status === 'confirmed') {
+                if (booking.recurring) {
+                    actions = `
+                        <button class="btn-danger btn-sm" onclick="cancelOccurrence()">Cancel This Occurrence</button>
+                        <button class="btn-primary btn-sm" onclick="showRescheduleForm()">Reschedule</button>
+                    `;
+                } else {
+                    actions = `<button class="btn-danger btn-sm" onclick="cancelOneOff()">Cancel Booking</button>`;
+                }
+            }
+            actions += `<button class="btn-secondary btn-sm" onclick="hideModal()">Close</button>`;
+            document.getElementById('modal-actions').innerHTML = actions;
+            document.getElementById('modal-reschedule').style.display = 'none';
+            document.getElementById('modal-overlay').classList.add('show');
+        }
+
+        function closeModal(e) {
+            if (e.target === document.getElementById('modal-overlay')) hideModal();
+        }
+
+        function hideModal() {
+            document.getElementById('modal-overlay').classList.remove('show');
+            selectedBooking = null;
+        }
+
+        async function cancelOneOff() {
+            const res = await fetch(`${API}/api/bookings/${selectedBooking.id}/cancel`, { method: 'PUT' });
+            if (res.ok) {
+                toast('Booking cancelled', 'success');
+                hideModal();
+                loadCalendar();
+            } else {
+                const data = await res.json();
+                toast(data.error || 'Failed to cancel', 'error');
+            }
+        }
+
+        async function cancelOccurrence() {
+            const reason = prompt('Reason for cancellation:');
+            if (reason === null) return;
+
+            const res = await fetch(`${API}/api/recurring-bookings/${selectedBooking.recurringBookingId}/modify`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'cancel',
+                    occurrenceDate: selectedBooking.occurrenceDate,
+                    reason: reason
+                })
+            });
+            if (res.ok) {
+                toast('Occurrence cancelled', 'success');
+                hideModal();
+                loadCalendar();
+            } else {
+                const data = await res.json();
+                toast(data.error || 'Failed to cancel', 'error');
+            }
+        }
+
+        function showRescheduleForm() {
+            const form = document.getElementById('modal-reschedule');
+            form.style.display = 'block';
+            // Pre-fill with current times
+            const startTime = selectedBooking.start.split(' ')[1];
+            const endTime = selectedBooking.end.split(' ')[1];
+            document.getElementById('rs-start').value = startTime;
+            document.getElementById('rs-end').value = endTime;
+            // Set room dropdown
+            const sel = document.getElementById('rs-room');
+            sel.innerHTML = allRooms.map(r =>
+                `<option ${r.name === selectedBooking.room ? 'selected' : ''}>${r.name}</option>`
+            ).join('');
+        }
+
+        function hideRescheduleForm() {
+            document.getElementById('modal-reschedule').style.display = 'none';
+        }
+
+        async function submitReschedule() {
+            const newRoom = document.getElementById('rs-room').value;
+            const newStart = document.getElementById('rs-start').value;
+            const newEnd = document.getElementById('rs-end').value;
+            const reason = document.getElementById('rs-reason').value.trim();
+
+            if (!reason) { toast('Please provide a reason', 'error'); return; }
+
+            const res = await fetch(`${API}/api/recurring-bookings/${selectedBooking.recurringBookingId}/modify`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'reschedule',
+                    occurrenceDate: selectedBooking.occurrenceDate,
+                    newStart: newStart,
+                    newEnd: newEnd,
+                    newRoom: newRoom,
+                    reason: reason
+                })
+            });
+            if (res.ok) {
+                toast('Occurrence rescheduled', 'success');
+                hideModal();
+                loadCalendar();
+            } else {
+                const data = await res.json();
+                toast(data.error || 'Failed to reschedule', 'error');
+            }
+        }
+
+        // Booking forms
+        function toRequestFormat(dt) { return dt.replace('T', ' '); }
+
+        function autoEndTime(startId, endId) {
+            const startVal = document.getElementById(startId).value;
+            if (!startVal) return;
+            const start = new Date(startVal);
+            const end = new Date(start.getTime() + 60 * 60 * 1000);
+            const fmt = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + 'T' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+            document.getElementById(endId).value = fmt(end);
+        }
+
+        // Direct Booking: show today's bookings for selected room
+        async function loadRoomDaySchedule() {
+            const room = document.getElementById('room').value;
+            const startVal = document.getElementById('start').value;
+            const date = startVal ? startVal.split('T')[0] : formatDate(new Date());
+            const container = document.getElementById('day-schedule');
+
+            const bookings = await (await fetch(`${API}/api/bookings?room=${encodeURIComponent(room)}&date=${date}`)).json();
+            if (bookings.length === 0) {
+                container.innerHTML = `<h4>${room} - ${date}</h4><div class="empty">No bookings for this day</div>`;
                 return;
             }
-            container.innerHTML = `<table>
-                <thead><tr><th>Room</th><th>Title</th><th>Start</th><th>End</th><th>Status</th></tr></thead>
-                <tbody>${bookings.map(b => `<tr>
-                    <td>${b.room}</td><td>${b.title}</td>
-                    <td>${formatDT(b.start)}</td><td>${formatDT(b.end)}</td>
-                    <td>${b.status}</td>
-                </tr>`).join('')}</tbody>
-            </table>`;
-        }
-
-        async function loadBookings() {
-            document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-            const data = await (await fetch(`${API}/api/bookings`)).json();
-            renderTable(data);
-        }
-
-        async function filterRoom(room, el) {
-            document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-            if (el) el.classList.add('active');
-            const data = await (await fetch(`${API}/api/bookings?room=${encodeURIComponent(room)}`)).json();
-            renderTable(data);
+            container.innerHTML = `<h4>${room} - ${date} (${bookings.length} booking${bookings.length > 1 ? 's' : ''})</h4>` +
+                bookings.map(b => `<div class="schedule-item">
+                    <span class="schedule-time">${b.start.split(' ')[1]} - ${b.end.split(' ')[1]}</span>
+                    <span class="schedule-title">${b.title}</span>
+                    ${b.recurring ? '<span class="schedule-recurring">&#8635; recurring</span>' : ''}
+                </div>`).join('');
         }
 
         async function book() {
@@ -217,7 +568,6 @@
             const title = document.getElementById('title').value.trim();
             const start = document.getElementById('start').value;
             const end = document.getElementById('end').value;
-
             if (!title || !start || !end) { toast('Fill in all fields', 'error'); return; }
 
             const res = await fetch(`${API}/api/bookings`, {
@@ -226,40 +576,124 @@
                 body: JSON.stringify({ room, title, start: toRequestFormat(start), end: toRequestFormat(end) })
             });
             const data = await res.json();
-
             if (res.ok) {
                 toast(`Booked "${data.title}" in ${data.room}`, 'success');
                 document.getElementById('title').value = '';
-                loadBookings();
+                loadRoomDaySchedule();
             } else {
                 toast(data.error || 'Booking failed', 'error');
             }
         }
 
-        async function smartBook() {
-            const title = document.getElementById('s-title').value.trim();
+        // Smart Booking: show available rooms matching criteria
+        async function refreshAvailableRooms() {
             const start = document.getElementById('s-start').value;
             const end = document.getElementById('s-end').value;
             const minCapacity = parseInt(document.getElementById('s-cap').value) || 1;
-            const requiredEquipment = [...document.querySelectorAll('#equip-checks input:checked')]
-                .map(cb => cb.value);
+            const requiredEquipment = [...document.querySelectorAll('#equip-checks input:checked')].map(cb => cb.value);
+            const container = document.getElementById('available-rooms');
 
-            if (!title || !start || !end) { toast('Fill in all fields', 'error'); return; }
+            if (!start || !end) {
+                container.innerHTML = '';
+                return;
+            }
 
-            const res = await fetch(`${API}/api/bookings/smart`, {
+            const params = new URLSearchParams({
+                start: toRequestFormat(start),
+                end: toRequestFormat(end),
+                minCapacity: minCapacity
+            });
+            requiredEquipment.forEach(e => params.append('equipment', e));
+
+            const rooms = await (await fetch(`${API}/api/bookings/available-rooms?${params}`)).json();
+            if (rooms.length === 0) {
+                container.innerHTML = '<h4>Available Rooms</h4><div class="empty">No rooms match your criteria</div>';
+                return;
+            }
+
+            container.innerHTML = '<h4>Available Rooms</h4>' +
+                rooms.map(r => `<div class="avail-room-item ${r.available ? '' : 'unavailable'}">
+                    <div class="avail-room-info">
+                        <div class="avail-room-name">${r.name}</div>
+                        <div class="avail-room-meta">Capacity: ${r.capacity} &middot; ${(r.equipment || []).map(e => e.replace(/_/g, ' ')).join(', ') || 'no equipment'}</div>
+                    </div>
+                    <span class="avail-badge ${r.available ? 'open' : 'busy'}">${r.available ? 'Available' : 'Busy'}</span>
+                    ${r.available ? `<button class="btn-smart btn-sm" style="margin-left:8px" onclick="smartBookRoom('${r.name}')">Book</button>` : ''}
+                </div>`).join('');
+        }
+
+        async function smartBookRoom(roomName) {
+            const title = document.getElementById('s-title').value.trim();
+            const start = document.getElementById('s-start').value;
+            const end = document.getElementById('s-end').value;
+            if (!title) { toast('Enter a title first', 'error'); return; }
+
+            const res = await fetch(`${API}/api/bookings`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title, start: toRequestFormat(start), end: toRequestFormat(end), minCapacity, requiredEquipment })
+                body: JSON.stringify({ room: roomName, title, start: toRequestFormat(start), end: toRequestFormat(end) })
             });
             const data = await res.json();
-
             if (res.ok) {
-                toast(`Auto-assigned "${data.title}" to ${data.room}`, 'success');
+                toast(`Booked "${data.title}" in ${data.room}`, 'success');
                 document.getElementById('s-title').value = '';
-                loadBookings();
+                refreshAvailableRooms();
             } else {
-                toast(data.error || 'No suitable room found', 'error');
+                toast(data.error || 'Booking failed', 'error');
             }
+        }
+
+        async function createRecurring() {
+            const room = document.getElementById('r-room').value;
+            const title = document.getElementById('r-title').value.trim();
+            const dayOfWeek = document.getElementById('r-day').value;
+            const startTime = document.getElementById('r-start').value;
+            const endTime = document.getElementById('r-end').value;
+            const startDate = document.getElementById('r-startdate').value;
+            const weeks = parseInt(document.getElementById('r-weeks').value) || 4;
+
+            if (!room || !title || !startDate) { toast('Fill in all fields', 'error'); return; }
+
+            const res = await fetch(`${API}/api/recurring-bookings`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ room, title, dayOfWeek, startTime, endTime, startDate, weeks })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                const count = data.occurrences ? data.occurrences.length : 0;
+                toast(`Created "${data.title}" - ${count} occurrences booked`, 'success');
+                document.getElementById('r-title').value = '';
+            } else {
+                toast(data.error || 'Failed to create series', 'error');
+            }
+        }
+
+        // Load rooms
+        async function loadRooms() {
+            allRooms = await (await fetch(`${API}/api/rooms`)).json();
+            allRooms.forEach((r, i) => { roomColorMap[r.name] = ROOM_COLORS[i % ROOM_COLORS.length]; });
+
+            // Populate room dropdowns
+            const roomOptions = allRooms.map(r => `<option>${r.name}</option>`).join('');
+            document.getElementById('room').innerHTML = roomOptions;
+            document.getElementById('r-room').innerHTML = roomOptions;
+
+            // Equipment checkboxes
+            allRooms.forEach(r => (r.equipment || []).forEach(e => allEquipment.add(e)));
+            document.getElementById('equip-checks').innerHTML =
+                [...allEquipment].sort().map(e =>
+                    `<label><input type="checkbox" value="${e}" onchange="refreshAvailableRooms()"> ${e.replace(/_/g, ' ')}</label>`
+                ).join('');
+
+            // Room cards
+            document.getElementById('room-grid').innerHTML = allRooms.map(r => `
+                <div class="room-card" onclick="switchView('calendar'); filterRoom='${r.name}'; loadCalendar();">
+                    <h3>${r.name}</h3>
+                    <div class="meta">Capacity: ${r.capacity || '?'}</div>
+                    <div>${(r.equipment || []).map(e => `<span class="eq-tag">${e.replace(/_/g, ' ')}</span>`).join('')}</div>
+                </div>
+            `).join('');
         }
 
         function toast(msg, type) {
@@ -269,8 +703,24 @@
             setTimeout(() => el.classList.remove('show'), 3500);
         }
 
-        loadRooms();
-        loadBookings();
+        function prefillDateTimes() {
+            const now = new Date();
+            now.setMinutes(0, 0, 0);
+            const later = new Date(now.getTime() + 60 * 60 * 1000);
+            const fmt = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + 'T' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+            document.getElementById('start').value = fmt(now);
+            document.getElementById('end').value = fmt(later);
+            document.getElementById('s-start').value = fmt(now);
+            document.getElementById('s-end').value = fmt(later);
+        }
+
+        // Init
+        loadRooms().then(() => {
+            loadCalendar();
+            prefillDateTimes();
+            loadRoomDaySchedule();
+            refreshAvailableRooms();
+        });
     </script>
 </body>
 </html>

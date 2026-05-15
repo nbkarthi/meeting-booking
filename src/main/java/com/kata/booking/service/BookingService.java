@@ -1,8 +1,6 @@
 package com.kata.booking.service;
 
-import com.kata.booking.dto.BookingRequest;
-import com.kata.booking.dto.BookingResponse;
-import com.kata.booking.dto.SmartBookingRequest;
+import com.kata.booking.dto.*;
 import com.kata.booking.entity.Booking;
 import com.kata.booking.entity.Room;
 import com.kata.booking.repository.BookingRepository;
@@ -11,8 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
-import java.util.List;
+import java.util.*;;
 
 @Service
 @RequiredArgsConstructor
@@ -98,5 +95,62 @@ public class BookingService {
                 .stream()
                 .map(BookingResponse::new)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookingResponse> getBookingsInRange(String from, String to) {
+        return bookingRepository.findByDateRange(from, to)
+                .stream()
+                .map(BookingResponse::new)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookingResponse> getBookingsForRoomOnDate(String roomName, String date) {
+        Room room = roomRepository.findByName(roomName)
+                .orElseThrow(() -> new IllegalArgumentException("Room not found: " + roomName));
+        String dayStart = date + " 00:00";
+        String dayEnd = date + " 23:59";
+        return bookingRepository.findByRoomAndDate(room.getId(), dayStart, dayEnd)
+                .stream()
+                .map(BookingResponse::new)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getAvailableRooms(String start, String end, int minCapacity, List<String> requiredEquipment) {
+        List<String> required = requiredEquipment != null ? requiredEquipment : Collections.emptyList();
+
+        List<Room> candidates = roomRepository
+                .findByCapacityGreaterThanEqualOrderByCapacityAsc(minCapacity);
+
+        candidates = candidates.stream()
+                .filter(r -> r.getEquipmentList().containsAll(required))
+                .toList();
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Room room : candidates) {
+            long conflicts = bookingRepository.countConflicts(room.getId(), start, end);
+            Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("id", room.getId());
+            entry.put("name", room.getName());
+            entry.put("capacity", room.getCapacity());
+            entry.put("equipment", room.getEquipmentList());
+            entry.put("available", conflicts == 0);
+            result.add(entry);
+        }
+        return result;
+    }
+
+    @Transactional
+    public BookingResponse cancelBooking(Long id) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + id));
+        if ("cancelled".equals(booking.getStatus())) {
+            throw new IllegalArgumentException("Booking is already cancelled");
+        }
+        booking.setStatus("cancelled");
+        bookingRepository.save(booking);
+        return new BookingResponse(booking);
     }
 }
