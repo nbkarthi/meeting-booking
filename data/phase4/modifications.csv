@@ -1,0 +1,8 @@
+recurring_title,action,occurrence_date,new_start,new_end,new_room,reason
+Weekly All Hands,cancel,2026-03-23,,,,"Holiday week - office closed"
+Design Sync,reschedule,2026-03-25,14:00,15:00,Boardroom,Room conflict with client visit
+1-on-1 Standup,cancel,2026-04-07,,,,"Manager on PTO"
+Client Check-in,reschedule,2026-03-26,09:00,10:00,Zen,Client timezone change
+Weekly All Hands,reschedule,2026-04-06,10:00,11:00,Boardroom,CEO conflict at 9am
+Retro,cancel,2026-03-27,,,,"Sprint extended by 1 week"
+Leadership Sync,reschedule,2026-04-02,15:00,16:00,Studio,Boardroom reserved for board meeting

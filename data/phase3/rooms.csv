@@ -1,0 +1,9 @@
+name,capacity,equipment
+Atlas,4,whiteboard
+Boardroom,20,projector;video_conferencing;whiteboard
+Focus Pod,2,
+Horizon,10,projector;whiteboard
+Zen,6,video_conferencing
+Rooftop,30,projector;video_conferencing;whiteboard
+Nook,3,whiteboard
+Studio,8,projector;video_conferencing

@@ -1,0 +1,9 @@
+room,start,end,title
+Boardroom,2026-02-23 10:00,2026-02-23 11:00,Valid Meeting
+Boardroom,2026-02-23 09:30,2026-02-23 10:30,Conflict Test
+Nook,2026-02-23 09:00,2026-02-23 10:00,Morning Standup
+Horizon,2026-02-23 10:00,2026-02-23 10:45,Overlaps Design Review
+Atlas,2026-02-23 13:00,2026-02-23 14:00,Lunch and Learn
+Zen,2026-02-23 14:30,2026-02-23 15:30,Overlaps Client Call
+Studio,2026-02-23 15:00,2026-02-23 16:00,Demo Prep
+Rooftop,2026-02-23 15:00,2026-02-23 17:00,Overlaps Town Hall

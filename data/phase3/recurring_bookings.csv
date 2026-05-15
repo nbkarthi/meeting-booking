@@ -1,0 +1,8 @@
+room,start_time,end_time,day_of_week,start_date,weeks,title
+Boardroom,09:00,10:00,Monday,2026-03-02,12,Weekly All Hands
+Horizon,14:00,15:00,Wednesday,2026-03-04,8,Design Sync
+Atlas,11:00,11:30,Tuesday,2026-03-03,12,1-on-1 Standup
+Zen,10:00,11:00,Thursday,2026-03-05,6,Client Check-in
+Studio,15:00,16:00,Friday,2026-03-06,4,Retro
+Boardroom,14:00,15:00,Thursday,2026-03-05,8,Leadership Sync
+Nook,09:00,09:30,Monday,2026-03-02,12,Morning Standup

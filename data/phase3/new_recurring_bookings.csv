@@ -1,0 +1,5 @@
+room,start_time,end_time,day_of_week,start_date,weeks,title
+Boardroom,09:00,10:00,Monday,2026-03-09,4,Conflict Series
+Nook,15:00,16:00,Wednesday,2026-03-04,4,Tea Time
+Atlas,13:00,14:00,Friday,2026-03-06,6,Lunch and Learn
+Horizon,10:00,11:00,Wednesday,2026-03-04,8,Overlaps Design Sync
